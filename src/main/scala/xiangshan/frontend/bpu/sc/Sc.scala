@@ -459,7 +459,7 @@ class Sc(implicit p: Parameters) extends BasePredictor with HasScParameters with
           prevThres.getUpdate(scWrong, en = shouldUpdate)
       }
     WireInit(Mux(
-      scThreshold(wayIdx).value >= MiniThreshold.U && scThreshold(wayIdx).value <= MaxThreshold.U,
+      updated.value >= MiniThreshold.U && updated.value <= MaxThreshold.U,
       updated,
       scThreshold(wayIdx)
     ))
