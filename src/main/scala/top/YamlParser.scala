@@ -40,6 +40,7 @@ case class YamlConfig(
   L2CacheConfig: Option[L2CacheConfig],
   L3CacheConfig: Option[L3CacheConfig],
   HartIDBits: Option[Int],
+  HartIDRdCtrlEn: Option[Boolean],
   DebugAttachProtocals: Option[List[String]],
   DebugModuleParams: Option[DebugModuleParams],
   WFIResume: Option[Boolean],
@@ -116,6 +117,11 @@ object YamlParser {
     yamlConfig.HartIDBits.foreach { bits =>
       newConfig = newConfig.alter((site, here, up) => {
         case MaxHartIdBits => bits
+      })
+    }
+    yamlConfig.HartIDRdCtrlEn.foreach { enable =>
+      newConfig = newConfig.alter((site, here, up) => {
+        case XSTileKey => up(XSTileKey).map(_.copy(hartIDRdCtrlEn = enable))
       })
     }
     yamlConfig.DebugModuleParams.foreach { params =>
