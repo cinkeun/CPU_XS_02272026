@@ -294,7 +294,7 @@ class Sc(implicit p: Parameters) extends BasePredictor with HasScParameters with
 //      biasIdx
 //  }
   private def genBiasWayOH(wayOH: UInt, lowBits: UInt) =
-    (0 until (1 << BiasUseTageBitWidth)).flatMap(i => Mux(lowBits === i.U, wayOH.asBools, 0.U(NumWays.W).asBools))
+    (0 until (1 << BiasUseTageBitWidth)).flatMap(i => Mux(lowBits === i.U, wayOH, 0.U(NumWays.W)).asBools)
   private val s2_biasWayOH = s2_wayOH.zip(s2_biasIdxLowBits).map {
     case (wayOH, i) => VecInit(genBiasWayOH(wayOH, i)).asUInt
   }
@@ -444,7 +444,7 @@ class Sc(implicit p: Parameters) extends BasePredictor with HasScParameters with
     for (i <- (0 until NumWays).reverse) {
       when(branch.valid && t1_mbtbEntries(i).hit(branch.bits)) { // branch.valid may have been recalculated on t1_writeValidVec
         t1_branchesScOHHitVec(branchIdx) := true.B
-        t1_branchesScOHVec(branchIdx)    := (1 << i).U
+        t1_branchesScOHVec(branchIdx)    := (1.U << i).asUInt
       }
     }
   }
@@ -466,7 +466,7 @@ class Sc(implicit p: Parameters) extends BasePredictor with HasScParameters with
           val tagePred      = Mux1H(branchOH, t1_meta.tagePred)
           val scPred        = Mux1H(branchOH, t1_meta.scPred)
           val sumAboveThres = Mux1H(branchOH, t1_meta.sumAboveThres)
-          val shouldUpdate = writeValid && (writeWayOH === (1 << wayIdx).U) && tagePredValid &&
+          val shouldUpdate = writeValid && (writeWayOH === (1.U << wayIdx).asUInt) && tagePredValid &&
             (tagePred =/= scPred) && (scWrong || !sumAboveThres)
           prevThres.getUpdate(scWrong, en = shouldUpdate)
       }
@@ -565,7 +565,7 @@ class Sc(implicit p: Parameters) extends BasePredictor with HasScParameters with
           val tagePredValid = Mux1H(branchOH, t1_meta.tagePredValid)
           val scPred        = Mux1H(branchOH, t1_meta.scPred)
           val sumAboveThres = Mux1H(branchOH, t1_meta.sumAboveThres)
-          val needUpdate = writeValid && biasWayOH === (1 << wayIdx).U && tagePredValid &&
+          val needUpdate = writeValid && biasWayOH === (1.U << wayIdx).asUInt && tagePredValid &&
             (scPred =/= writeTaken || !sumAboveThres)
           prevCtr.getUpdate(
             writeTaken,

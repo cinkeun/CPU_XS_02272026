@@ -35,7 +35,7 @@ trait Helpers extends HasScParameters with PhrHelper {
   def getWayOH(cfiPosition: UInt): UInt =
     // hash from cfiPosition bits to NumWays bits
     // NumWays may not be 2^n
-    VecInit((0 until CfiPositionWidth).map(i => (i % NumWays).U))(cfiPosition)
+    VecInit((0 until (1 << CfiPositionWidth)).map(i => (i % NumWays).U(NumWays.W)))(cfiPosition)
 
   // get pc ^ foldedHist for index
   def getPathTableIdx(pc: PrunedAddr, info: FoldedHistoryInfo, allFh: PhrAllFoldedHistories, numSets: Int): UInt =
@@ -90,7 +90,7 @@ trait Helpers extends HasScParameters with PhrHelper {
           val tagePredValid = Mux1H(branchOH, metaData.tagePredValid)
           val scPred        = Mux1H(branchOH, metaData.scPred)
           val sumAboveThres = Mux1H(branchOH, metaData.sumAboveThres)
-          val needUpdate = writeValid && writeWayOH === (1 << wayIdx).U && tagePredValid &&
+          val needUpdate = writeValid && writeWayOH === (1.U << wayIdx).asUInt && tagePredValid &&
             (scPred =/= writeTaken || !sumAboveThres)
           prevCtr.getUpdate(
             writeTaken,
